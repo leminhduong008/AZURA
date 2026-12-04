@@ -1,4 +1,4 @@
-name: Build MINHDUC
+name: Build AZURA
 
 on:
   push:
@@ -61,7 +61,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: MINHDUC.ipa
+          name: AZURA.ipa
           path: |
             packages/*.ipa
             packages/*.tipa
