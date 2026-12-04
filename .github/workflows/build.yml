@@ -50,12 +50,9 @@ jobs:
       - name: Build
         run: |
           cd "$GITHUB_WORKSPACE"
+          python3 -c 'p="Makefile.app"; s=open(p).read().replace("include $(THEOS_MAKE_PATH)", "ADDITIONAL_CFLAGS += -Wno-vla-cxx-extension\nADDITIONAL_OBJCCFLAGS += -Wno-vla-cxx-extension\ninclude $(THEOS_MAKE_PATH)"); open(p,"w").write(s)'
           make -f Makefile.app clean || true
           make -f Makefile.app package FINALPACKAGE=1 2>&1 | tail -80
-          echo "=== packages ==="
-          ls -la packages/ || true
-          echo "=== find ipa ==="
-          find . -name "*.ipa" -o -name "*.tipa" 2>/dev/null | head -10
 
       - name: Upload IPA (direct .ipa file, no zip)
         if: success()
