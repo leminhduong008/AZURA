@@ -47,10 +47,22 @@ jobs:
           ls -la vendor/APIClient/libAPIClient.a
           shasum -a 256 vendor/APIClient/libAPIClient.a
 
+      - name: Install ChOma
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git clone --depth 1 https://github.com/opa334/ChOma.git /tmp/ChOma
+          mkdir -p /tmp/choma_inc
+          ln -s /tmp/ChOma/src /tmp/choma_inc/choma
+          for d in XPF/external/choma XPF/choma vendor/choma; do
+            if [ -d "$d" ] && [ -z "$(ls -A "$d")" ]; then
+              cp -R /tmp/ChOma/* "$d/"
+            fi
+          done
+
       - name: Build
         run: |
           cd "$GITHUB_WORKSPACE"
-          python3 -c 'p="Makefile.app"; s=open(p).read().replace("include $(THEOS_MAKE_PATH)", "ADDITIONAL_CFLAGS += -Wno-vla-cxx-extension\nADDITIONAL_OBJCCFLAGS += -Wno-vla-cxx-extension\ninclude $(THEOS_MAKE_PATH)"); open(p,"w").write(s)'
+          python3 -c 'p="Makefile.app"; s=open(p).read().replace("include $(THEOS_MAKE_PATH)", "ADDITIONAL_CFLAGS += -Wno-vla-cxx-extension -I/tmp/choma_inc\nADDITIONAL_OBJCCFLAGS += -Wno-vla-cxx-extension -I/tmp/choma_inc\ninclude $(THEOS_MAKE_PATH)"); open(p,"w").write(s)'
           make -f Makefile.app clean || true
           make -f Makefile.app package FINALPACKAGE=1 2>&1 | tail -80
 
